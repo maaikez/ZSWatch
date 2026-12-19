@@ -28,10 +28,19 @@
 #include <errno.h>
 #include <zephyr/zbus/zbus.h>
 
+#include <zephyr/settings/settings.h>
+
 #include "ui/zsw_ui.h"
 #include "gadgetbridge/ble_gadgetbridge.h"
 #include "gadgetbridge/ble_find_device.h"
 #include "chronos/ble_chronos.h"
+#include "ble_aoa.h"
+#include "ble_ams.h"
+#include "ble_cts.h"
+#include "ble_ancs.h"
+#include "events/ble_event.h"
+#include <zsw_clock.h>
+#include "zsw_clock_timezone.h"
 
 #ifdef CONFIG_BT_AMS_CLIENT
 #include <bluetooth/services/ams_client.h>
@@ -604,3 +613,108 @@ static void bt_receive_cb(struct bt_conn *conn, const uint8_t *const data, uint1
 
     ble_chronos_input(data, len);
 }
+
+static void on_zbus_ble_data_callback(const struct zbus_channel *chan)
+{
+    const struct ble_data_event *event = zbus_chan_const_msg(chan);
+
+    switch (event->data.type) {
+        case BLE_COMM_DATA_TYPE_SET_TIME: {
+            if (event->data.data.time.seconds > 0) {
+                zsw_timeval_t ztm;
+                time_t seconds = event->data.data.time.seconds;
+                memcpy(&ztm.tm, localtime(&seconds), sizeof(ztm.tm));
+                zsw_clock_set_time(&ztm);
+            }
+
+            if (event->data.data.time.tz_offset_valid) {
+                char tz[16];
+                if (!zsw_clock_format_timezone(event->data.data.time.tz_offset, tz, sizeof(tz))) {
+                    LOG_WRN("Invalid timezone offset");
+                    break;
+                }
+
+#ifdef CONFIG_RTC
+                if (zsw_clock_rtc_available()) {
+                    zsw_timeval_t ztm;
+                    zsw_clock_get_time(&ztm);
+                    ztm.tm.tm_year -= 1900;
+                    time_t current_rtc_time = mktime(rtc_time_to_tm(&ztm.tm));
+                    zsw_clock_set_timezone(tz);
+                    memcpy(&ztm.tm, localtime(&current_rtc_time), sizeof(ztm.tm));
+                    zsw_clock_set_time(&ztm);
+                } else {
+                    zsw_clock_set_timezone(tz);
+                }
+#else
+                zsw_clock_set_timezone(tz);
+#endif
+            }
+            break;
+        }
+        case BLE_COMM_DATA_TYPE_WEATHER:
+            break;
+        default:
+            break;
+    }
+}
+
+ZBUS_LISTENER_DEFINE(main_ble_comm_lis, on_zbus_ble_data_callback);
+
+static void enable_bluetooth(void)
+{
+    int err;
+
+#ifdef CONFIG_ARCH_POSIX
+    bt_addr_le_t addr;
+
+    err = bt_addr_le_from_str("DE:AD:BE:EF:BA:11", "random", &addr);
+    if (err) {
+        LOG_ERR("Invalid BT address (err %d)", err);
+    }
+
+    err = bt_id_create(&addr, NULL);
+    if (err < 0) {
+        LOG_ERR("Creating new ID failed (err %d)", err);
+    }
+#endif
+
+    err = bt_enable(NULL);
+    if (err != 0) {
+        LOG_ERR("Failed to enable Bluetooth, err: %d", err);
+        return;
+    }
+
+#ifdef CONFIG_SETTINGS
+    int settings_err = settings_load();
+    if (settings_err != 0) {
+        LOG_ERR("Failed to load settings: %d", settings_err);
+    }
+#endif
+
+    __ASSERT_NO_MSG(ble_comm_init() == 0);
+    bleAoaInit();
+#ifdef CONFIG_BT_AMS_CLIENT
+    ble_ams_init();
+    ble_cts_init();
+#endif
+#ifdef CONFIG_BT_ANCS_CLIENT
+    ble_ancs_init();
+#endif
+}
+
+static void ble_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    enable_bluetooth();
+}
+
+static K_WORK_DEFINE(ble_init_work, ble_init_work_fn);
+
+static int ble_comm_sys_init(void)
+{
+    k_work_submit(&ble_init_work);
+    return 0;
+}
+
+SYS_INIT(ble_comm_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

@@ -577,3 +577,16 @@ const char *zsw_ui_controller_get_running_app_name(void)
     }
     return NULL;
 }
+
+static void zsw_ui_controller_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    zsw_ui_controller_init();
+}
+static K_WORK_DEFINE(zsw_ui_controller_init_work, zsw_ui_controller_init_work_fn);
+static int zsw_ui_controller_sys_init(void)
+{
+    k_work_submit(&zsw_ui_controller_init_work);
+    return 0;
+}
+SYS_INIT(zsw_ui_controller_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

@@ -17,4 +17,4 @@
 
 #pragma once
 
-void zsw_voice_memo_popup_init(void);
+int zsw_voice_memo_popup_init(void);

@@ -599,3 +599,16 @@ static int settings_load_handler(const char *key, size_t len,
 
     return -ENODATA;
 }
+
+static void zsw_power_manager_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    zsw_power_manager_init();
+}
+static K_WORK_DEFINE(zsw_power_manager_init_work, zsw_power_manager_init_work_fn);
+static int zsw_power_manager_sys_init(void)
+{
+    k_work_submit(&zsw_power_manager_init_work);
+    return 0;
+}
+SYS_INIT(zsw_power_manager_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

@@ -453,3 +453,16 @@ int zsw_recording_manager_get_count(void)
 {
     return zsw_recording_manager_store_get_count();
 }
+
+static void zsw_recording_manager_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    zsw_recording_manager_init();
+}
+static K_WORK_DEFINE(zsw_recording_manager_init_work, zsw_recording_manager_init_work_fn);
+static int zsw_recording_manager_sys_init(void)
+{
+    k_work_submit(&zsw_recording_manager_init_work);
+    return 0;
+}
+SYS_INIT(zsw_recording_manager_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

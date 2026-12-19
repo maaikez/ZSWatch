@@ -505,3 +505,19 @@ int zsw_hr_manager_init(void)
     k_thread_start(hr_manager_id);
     return 0;
 }
+
+static void zsw_hr_manager_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    int rc = zsw_hr_manager_init();
+    if (rc && rc != -ENODEV) {
+        LOG_ERR("HR manager initialization failed: %d", rc);
+    }
+}
+static K_WORK_DEFINE(zsw_hr_manager_init_work, zsw_hr_manager_init_work_fn);
+static int zsw_hr_manager_sys_init(void)
+{
+    k_work_submit(&zsw_hr_manager_init_work);
+    return 0;
+}
+SYS_INIT(zsw_hr_manager_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

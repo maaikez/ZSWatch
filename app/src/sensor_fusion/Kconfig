@@ -2,6 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 
 menu "Sensor Fusion"
+    config ZSW_SENSOR_FUSION
+        bool "Sensor fusion (AHRS)"
+        default y
+        depends on ZSW_IMU
+        help
+          AHRS (Attitude and Heading Reference System) using the IMU and
+          optionally the magnetometer. Required by the compass app and
+          the sensor fusion debug app.
+
     config SENSOR_FUSION_INCLUDE_MAGNETOMETER
         bool
         prompt "Include Magnetometer reading in sensor fusion algorithm"

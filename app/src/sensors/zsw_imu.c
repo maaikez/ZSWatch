@@ -662,3 +662,17 @@ zsw_imu_motion_state_t zsw_imu_get_motion_state(void)
 {
     return atomic_get(&motion_state);
 }
+
+
+static void zsw_imu_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    zsw_imu_init();
+}
+static K_WORK_DEFINE(zsw_imu_init_work, zsw_imu_init_work_fn);
+static int zsw_imu_sys_init(void)
+{
+    k_work_submit(&zsw_imu_init_work);
+    return 0;
+}
+SYS_INIT(zsw_imu_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

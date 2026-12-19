@@ -2,6 +2,46 @@
 # SPDX-License-Identifier: Apache-2.0
 
 menu "Sensors"
+    config ZSW_IMU
+        bool "IMU (BMI270)"
+        default y
+        help
+          6-axis IMU driver and step counter. Required by floor counter and
+          sensor fusion.
+
+    config ZSW_MAGNETOMETER
+        bool "Magnetometer"
+        default y
+        help
+          3-axis magnetometer driver. Used by the compass app and sensor fusion.
+
+    config ZSW_PRESSURE_SENSOR
+        bool "Pressure sensor (BMP581)"
+        default y
+        help
+          Barometric pressure and temperature sensor. Used by the altimeter app.
+
+    config ZSW_LIGHT_SENSOR
+        bool "Ambient light sensor (APDS9306)"
+        default y
+        help
+          Ambient light sensor. Used for automatic display brightness adjustment.
+
+    config ZSW_FLOOR_COUNTER
+        bool "Floor counter"
+        default y
+        depends on ZSW_IMU
+        help
+          Estimates floors climbed from barometric pressure and step data.
+
+    if ZSW_IMU
+    config ZSW_BMI270_STEP_DEBUG
+        bool "BMI270 step debug logging"
+        default n
+        help
+          Enables verbose step-event logging from the BMI270 driver.
+    endif
+
     module = ZSW_SENSORS
     module-str = ZSW_SENSORS
     source "subsys/logging/Kconfig.template.log_config"

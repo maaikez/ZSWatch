@@ -818,3 +818,17 @@ int zsw_floor_counter_set_temperature(float ambient_temperature_k)
     }
     return 0;
 }
+
+static void zsw_floor_counter_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    zsw_floor_counter_init();
+}
+static K_WORK_DEFINE(zsw_floor_counter_init_work, zsw_floor_counter_init_work_fn);
+static int zsw_floor_counter_sys_init(void)
+{
+    k_work_submit(&zsw_floor_counter_init_work);
+    return 0;
+}
+SYS_INIT(zsw_floor_counter_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
+

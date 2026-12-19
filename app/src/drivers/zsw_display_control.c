@@ -111,6 +111,8 @@ void zsw_display_control_init(void)
     }
 
     display_state = DISPLAY_STATE_SLEEPING;
+
+    zsw_display_control_sleep_ctrl(true);
 }
 
 int zsw_display_control_sleep_ctrl(bool on)
@@ -452,3 +454,16 @@ static void brightness_alarm_stop_cb(const struct device *counter_dev,
     counter_stop(counter_dev);
     k_sem_give(&brightness_sem);
 }
+
+static void zsw_display_control_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    zsw_display_control_init();
+}
+static K_WORK_DEFINE(zsw_display_control_init_work, zsw_display_control_init_work_fn);
+static int zsw_display_control_sys_init(void)
+{
+    k_work_submit(&zsw_display_control_init_work);
+    return 0;
+}
+SYS_INIT(zsw_display_control_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

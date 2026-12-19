@@ -1,0 +1,17 @@
+# Copyright (c) 2025 ZSWatch Project
+# SPDX-License-Identifier: Apache-2.0
+
+menu "Platform Drivers"
+    menu "Display Control"
+        config ZSW_DISPLAY_CONTROL
+            bool "Display control"
+            default y
+            help
+              Display power control, PWM backlight brightness, sleep/wake
+              sequencing and render throttling.
+
+        module = ZSW_DISPLAY_CONTROL
+        module-str = ZSW_DISPLAY_CONTROL
+        source "subsys/logging/Kconfig.template.log_config"
+    endmenu
+endmenu

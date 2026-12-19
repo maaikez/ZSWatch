@@ -302,3 +302,16 @@ int zsw_pressure_sensor_get_temperature(float *temperature)
     }
     return zsw_pressure_sensor_get_sample(&pressure, temperature);
 }
+
+static void zsw_pressure_sensor_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    zsw_pressure_sensor_init();
+}
+static K_WORK_DEFINE(zsw_pressure_sensor_init_work, zsw_pressure_sensor_init_work_fn);
+static int zsw_pressure_sensor_sys_init(void)
+{
+    k_work_submit(&zsw_pressure_sensor_init_work);
+    return 0;
+}
+SYS_INIT(zsw_pressure_sensor_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

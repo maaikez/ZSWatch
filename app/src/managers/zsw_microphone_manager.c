@@ -264,3 +264,16 @@ static void close_output_file(void)
         LOG_INF("Closed output file");
     }
 }
+
+static void zsw_microphone_manager_init_work_fn(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    zsw_microphone_manager_init();
+}
+static K_WORK_DEFINE(zsw_microphone_manager_init_work, zsw_microphone_manager_init_work_fn);
+static int zsw_microphone_manager_sys_init(void)
+{
+    k_work_submit(&zsw_microphone_manager_init_work);
+    return 0;
+}
+SYS_INIT(zsw_microphone_manager_sys_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

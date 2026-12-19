@@ -50,7 +50,27 @@ menu "Managers"
           more noise but keep the sensor on longer per measurement.
     endif
 
+    menu "Notification Manager"
+        config ZSW_NOTIFICATION_MANAGER
+            bool "Notification manager"
+            default y
+            help
+              Stores and expires incoming BLE notifications and drives the
+              notification popup on the watch face.
+
+        module = ZSW_NOTIFICATION_MANAGER
+        module-str = ZSW_NOTIFICATION_MANAGER
+        source "subsys/logging/Kconfig.template.log_config"
+    endmenu
+
     menu "Power Manager"
+        config ZSW_POWER_MANAGER
+            bool "Power manager"
+            default y
+            help
+              Manages display-off, inactivity and not-worn/stationary power
+              states. Disabling removes all automatic sleep behaviour.
+
         module = ZSW_PWR_MANAGER
         module-str = ZSW_PWR_MANAGER
         source "subsys/logging/Kconfig.template.log_config"
@@ -61,6 +81,21 @@ menu "Managers"
 
         module = ZSW_XIP_MANAGER
         module-str = ZSW_XIP_MANAGER
+        source "subsys/logging/Kconfig.template.log_config"
+    endmenu
+
+    menu "Recording Manager"
+        config ZSW_RECORDING_MANAGER
+            bool "Recording manager"
+            default y
+            depends on APPLICATIONS_USE_VOICE_MEMO
+            help
+              Stores, indexes and plays back voice memo recordings. Required by
+              the voice memo application. Disable only when building without
+              voice memo support.
+
+        module = ZSW_RECORDING_MANAGER
+        module-str = ZSW_RECORDING_MANAGER
         source "subsys/logging/Kconfig.template.log_config"
     endmenu
 

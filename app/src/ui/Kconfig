@@ -3,6 +3,13 @@
 
 menu "UI"
     menu "UI Controller"
+        config ZSW_UI_CONTROLLER
+            bool "UI controller"
+            default y
+            help
+              Manages swipe navigation, watchface switching, app picker and
+              overlay routing. Disable only when building without a display.
+
         module = ZSW_UI_CONTROLLER
         module-str = ZSW_UI_CONTROLLER
         source "subsys/logging/Kconfig.template.log_config"
