@@ -81,7 +81,7 @@ void zsw_clock_set_time(zsw_timeval_t *ztm)
     struct timespec tspec;
 
     tspec.tv_nsec = 0;
-    tspec.tv_sec = mktime(&ztm->tm);
+    tspec.tv_sec = mktime((struct tm *)&ztm->tm);
 
     clock_settime(CLOCK_REALTIME, &tspec);
 }

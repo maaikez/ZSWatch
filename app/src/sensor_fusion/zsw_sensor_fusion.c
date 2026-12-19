@@ -19,6 +19,7 @@
  * @see https://github.com/xioTechnologies/Fusion
  */
 
+#include <stdio.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/zbus/zbus.h>
 #include <zephyr/sys/atomic.h>

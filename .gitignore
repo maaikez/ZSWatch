@@ -19,6 +19,7 @@ __pycache__
 /test
 
 /.vscode
+.idea
 
 *lvgl_resource*
 flash.bin

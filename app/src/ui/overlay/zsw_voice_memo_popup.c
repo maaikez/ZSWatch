@@ -22,6 +22,8 @@
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
+/* strptime is XSI, not exposed by _POSIX_C_SOURCE alone in glibc */
+extern char *strptime(const char *s, const char *format, struct tm *tm);
 
 #include "zsw_voice_memo_popup.h"
 #include "events/zsw_voice_memo_event.h"
@@ -203,8 +205,11 @@ static void on_voice_memo_result(const struct zbus_channel *chan)
 
 ZBUS_LISTENER_DEFINE(voice_memo_popup_result_lis, on_voice_memo_result);
 
-void zsw_voice_memo_popup_init(void)
+int zsw_voice_memo_popup_init(void)
 {
     k_work_init(&show_popup_work, show_popup_work_fn);
     LOG_INF("Voice memo popup initialized");
+    return 0;
 }
+
+SYS_INIT(zsw_voice_memo_popup_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
