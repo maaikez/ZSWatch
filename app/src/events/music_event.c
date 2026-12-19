@@ -18,6 +18,7 @@
 #include "music_event.h"
 #include <zephyr/zbus/zbus.h>
 
+#ifdef CONFIG_ZSW_BLE
 ZBUS_CHAN_DEFINE(music_control_data_chan,
                  struct music_event,
                  NULL,
@@ -25,3 +26,12 @@ ZBUS_CHAN_DEFINE(music_control_data_chan,
                  ZBUS_OBSERVERS(android_music_control_lis),
                  ZBUS_MSG_INIT()
                 );
+#else
+ZBUS_CHAN_DEFINE(music_control_data_chan,
+                 struct music_event,
+                 NULL,
+                 NULL,
+                 ZBUS_OBSERVERS_EMPTY,
+                 ZBUS_MSG_INIT()
+                );
+#endif

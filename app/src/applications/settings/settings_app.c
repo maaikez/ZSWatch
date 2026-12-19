@@ -403,7 +403,9 @@ static void on_swipe_back_changed(lv_setting_value_t value, bool final)
 static void on_ble_log_changed(lv_setting_value_t value, bool final)
 {
     settings_app.ble_log_enabled = value.item.sw;
+#ifdef CONFIG_ZSW_BLE
     ble_log_backend_set_enabled(settings_app.ble_log_enabled);
+#endif
     settings_save_one(ZSW_SETTINGS_BLE_LOG_EN, &settings_app.ble_log_enabled,
                       sizeof(settings_app.ble_log_enabled));
 }
@@ -429,7 +431,9 @@ static void on_relative_battery_press_changed(lv_setting_value_t value, bool fin
 static void on_aoa_enable_changed(lv_setting_value_t value, bool final)
 {
     settings_app.ble_aoa_enabled = value.item.sw;
+#ifdef CONFIG_ZSW_BLE
     bleAoaAdvertise(settings_app.ble_aoa_tx_interval, settings_app.ble_aoa_tx_interval, settings_app.ble_aoa_enabled);
+#endif
     settings_save_one(ZSW_SETTINGS_BLE_AOA_EN, &settings_app.ble_aoa_enabled, sizeof(settings_app.ble_aoa_enabled));
 }
 
@@ -444,11 +448,16 @@ static void on_aoa_interval_changed(lv_setting_value_t value, bool final)
 
 static void on_pairing_enable_changed(lv_setting_value_t value, bool final)
 {
+#ifdef CONFIG_ZSW_BLE
     if (final) {
         ble_comm_set_pairable(true);
     } else {
         ble_comm_set_pairable(false);
     }
+#else
+    ARG_UNUSED(value);
+    ARG_UNUSED(final);
+#endif
 }
 
 static void on_clear_bonded_confirm(bool confirmed)
@@ -607,7 +616,9 @@ static int settings_load_cb(const char *name, size_t len,
         }
 
         rc = read_cb(cb_arg, &settings_app.ble_log_enabled, sizeof(settings_app.ble_log_enabled));
+#ifdef CONFIG_ZSW_BLE
         ble_log_backend_set_enabled(settings_app.ble_log_enabled);
+#endif
         if (rc >= 0) {
             return 0;
         }

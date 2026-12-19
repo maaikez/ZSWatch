@@ -82,7 +82,9 @@ static void undo_btn_cb(lv_event_t *e)
     LV_UNUSED(e);
     LOG_INF("Undo requested for: %s", popup_filename);
     zsw_recording_manager_delete(popup_filename);
+#ifdef CONFIG_ZSW_BLE
     ble_gadgetbridge_send_voice_memo_undo(popup_filename);
+#endif
     zsw_overlay_close(&overlay);
 }
 

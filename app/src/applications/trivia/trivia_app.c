@@ -101,9 +101,13 @@ static void http_rsp_cb(ble_http_status_code_t status, char *response)
 static void request_new_question()
 {
     /// @todo create a more generic error code that would cover when GadgetBridge doesn't allow HTTP over BLE, potentially a Systemwide pop-up
+#ifdef CONFIG_ZSW_BLE
     if (zsw_ble_http_get(HTTP_REQUEST_URL, http_rsp_cb) == -EINVAL) {
         trivia_ui_not_supported();
     }
+#else
+    trivia_ui_not_supported();
+#endif
 }
 
 static void on_button_click(trivia_button_t trivia_button)

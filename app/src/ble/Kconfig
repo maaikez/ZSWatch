@@ -4,10 +4,19 @@
 # SPDX-License-Identifier: Apache-2.0
 
 menu "BLE"
+    config ZSW_BLE
+        bool "BLE stack"
+        default y
+        depends on BT
+        help
+          Enable Bluetooth Low Energy support. Disabling removes all BLE
+          sources and the Gadgetbridge companion protocol.
+
     config BLE_DISABLE_PAIRING_REQUIRED
         bool
         prompt "Disable encryption required for BLE connection (pairing/bonding)"
         default n
+        depends on ZSW_BLE
         help
             Disable encryption for BLE connection (pairing/bonding). Used only for debugging purposes.
 

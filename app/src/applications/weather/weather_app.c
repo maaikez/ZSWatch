@@ -178,7 +178,9 @@ static void http_rsp_cb(ble_http_status_code_t status, char *response)
                      zsw_ui_utils_day_name((time_now.tm.tm_wday + i) % 7));
         }
 
+#ifdef CONFIG_ZSW_BLE
         ble_comm_request_gps_status(false);
+#endif
         last_weather.temperature_c = current_weather.temperature;
         last_weather.humidity = cJSON_IsNumber(humidity) ? CLAMP(humidity->valueint, 0, 100) : 0;
         // The Weather UI uses m/s; the shared companion weather event uses km/h.
@@ -267,11 +269,13 @@ static void fetch_weather_data(double lat, double lon)
     }
     char weather_url[512];
     snprintf(weather_url, sizeof(weather_url), HTTP_REQUEST_URL_FMT, lat, lon, WEATHER_UI_NUM_FORECASTS);
+#ifdef CONFIG_ZSW_BLE
     int ret = zsw_ble_http_get(weather_url, http_rsp_cb);
     if (ret != 0) {
         LOG_ERR("Failed to send HTTP request: %d", ret);
         refresh_failed("Refresh failed");
     }
+#endif
 }
 
 static void fetch_weather_data_work_handler(struct k_work *work)
@@ -305,7 +309,11 @@ static void periodic_fetch_weather_data(struct k_work *work)
     weather_error = NULL;
     k_spin_unlock(&weather_state_lock, key);
     k_work_submit(&weather_ui_work);
+#ifdef CONFIG_ZSW_BLE
     int ret = ble_comm_request_gps_status(true);
+#else
+    int ret = -ENOTCONN;
+#endif
     if (ret == -ENOTCONN) {
         // No retry: phone_connected() and the phone's time sync restart the fetch.
         LOG_DBG("Phone not connected, waiting for it");
@@ -355,10 +363,12 @@ static void on_zbus_ble_data_callback(const struct zbus_channel *chan)
             k_work_submit(&weather_ui_work);
             k_work_submit(&weather_http_work);
         }
+#ifdef CONFIG_ZSW_BLE
         int ret = ble_comm_request_gps_status(false);
         if (ret != 0) {
             LOG_ERR("Failed to stop GPS data: %d", ret);
         }
+#endif
     } else if (event->data.type == BLE_COMM_DATA_TYPE_SET_TIME && weather_is_stale()) {
         // Unlike the raw BLE connect callback, a phone time sync proves the
         // companion protocol is ready. Fill an empty cache after reset/reconnect.

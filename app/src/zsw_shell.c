@@ -482,6 +482,7 @@ SHELL_STATIC_SUBCMD_SET_CREATE(sub_cpu,
 
 SHELL_CMD_REGISTER(cpu, &sub_cpu, "CPU frequency commands", cmd_cpu_get_freq);
 
+#ifdef CONFIG_ZSW_BLE
 static int cmd_pairable(const struct shell *sh, size_t argc, char **argv)
 {
     ARG_UNUSED(argc);
@@ -501,6 +502,7 @@ static int cmd_pairable(const struct shell *sh, size_t argc, char **argv)
 
 SHELL_CMD_ARG_REGISTER(pairable, NULL, "Open or close the BLE pairing window: pairable <on|off>",
                        cmd_pairable, 2, 0);
+#endif /* CONFIG_ZSW_BLE */
 
 #ifdef CONFIG_RETENTION_BOOT_MODE
 

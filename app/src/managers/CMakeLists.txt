@@ -3,7 +3,7 @@
 
 target_sources(app PRIVATE zsw_app_manager.c)
 target_sources_ifdef(CONFIG_ZSW_NOTIFICATION_MANAGER app PRIVATE zsw_notification_manager.c)
-target_sources(app PRIVATE zsw_phone_app_publisher.c)
+target_sources_ifdef(CONFIG_ZSW_BLE app PRIVATE zsw_phone_app_publisher.c)
 target_sources_ifdef(CONFIG_ZSW_POWER_MANAGER app PRIVATE zsw_power_manager.c)
 target_sources(app PRIVATE zsw_usb_manager.c)
 

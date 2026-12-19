@@ -184,12 +184,15 @@ static void periodic_calibration_handler(struct k_work *work)
 {
     ARG_UNUSED(work);
 
+#ifdef CONFIG_ZSW_BLE
     int ret = ble_comm_request_gps_status(true);
-
     if (ret != 0) {
         LOG_DBG("Calibration GPS request failed: %d", ret);
         reschedule_calibration_work(false);
     }
+#else
+    reschedule_calibration_work(false);
+#endif
 }
 
 static void http_rsp_cb(ble_http_status_code_t status, char *response)
@@ -248,6 +251,7 @@ static void on_zbus_ble_data_callback(const struct zbus_channel *chan)
         return;
     }
 
+#ifdef CONFIG_ZSW_BLE
     ble_comm_request_gps_status(false);
 
     float lat = event->data.data.gps.lat;
@@ -261,6 +265,7 @@ static void on_zbus_ble_data_callback(const struct zbus_channel *chan)
         LOG_DBG("Calibration HTTP request failed: %d", ret);
         reschedule_calibration_work(false);
     }
+#endif
 }
 
 static void copy_ui_snapshot(void)

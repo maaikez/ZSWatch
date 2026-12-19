@@ -25,7 +25,11 @@
 ZBUS_CHAN_DEFINE(voice_memo_recording_chan,
                  struct zsw_voice_memo_recording_event,
                  NULL, NULL,
+#ifdef CONFIG_ZSW_BLE
                  ZBUS_OBSERVERS(ble_voice_memo_recording_lis, voice_memo_app_recording_lis),
+#else
+                 ZBUS_OBSERVERS(voice_memo_app_recording_lis),
+#endif
                  ZBUS_MSG_INIT());
 
 ZBUS_CHAN_DEFINE(voice_memo_result_chan,

@@ -117,11 +117,13 @@ static void info_app_start(lv_obj_t *root, lv_group_t *group)
     atomic_clear(&conn_info_changed);
     if (ble_info.connected) {
         show_conn_info();
+#ifdef CONFIG_ZSW_BLE
         if (ble_comm_send("A", strlen("A")) < 0) { // Try if possible to send data to phone, i.e. CCCD notifications enabled
             ble_info.notifications_enabled = false;
         } else {
             ble_info.notifications_enabled = true;
         }
+#endif
         info_ui_set_gatt_status(ble_info.notifications_enabled, ble_info.mtu);
     }
 
@@ -147,7 +149,9 @@ static void timer_callback(lv_timer_t *timer)
                                      (retained.display_off_time / (double)retained.uptime_sum) * 100);
         info_ui_set_time_to_inactive_sec(zsw_power_manager_get_ms_to_inactive() / 1000);
 
+#ifdef CONFIG_ZSW_BLE
         info_ui_set_gatt_status(ble_info.notifications_enabled, ble_comm_get_mtu());
+#endif
     }
 }
 

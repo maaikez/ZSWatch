@@ -162,7 +162,11 @@ static void finish_recording(void)
 
 static void send_draft(void)
 {
+#ifdef CONFIG_ZSW_BLE
     int ret = reply.draft ? ble_gadgetbridge_send_notification_reply(reply.id, reply.draft) : -EINVAL;
+#else
+    int ret = -EINVAL;
+#endif
     if (ret < 0) {
         fail("Not connected to the phone.", false);
         return;

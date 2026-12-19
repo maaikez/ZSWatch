@@ -21,7 +21,9 @@
 #include <string.h>
 #include "drivers/zsw_display_control.h"
 #include "zsw_smp_manager.h"
+#ifdef CONFIG_ZSW_BLE
 #include "ble/ble_comm.h"
+#endif
 
 #ifndef CONFIG_ARCH_POSIX
 #include <zephyr/mgmt/mcumgr/mgmt/callbacks.h>
@@ -81,7 +83,9 @@ static void smp_traffic_done_work_handler(struct k_work *work)
         return;
     }
     commands_active = 0;
+#ifdef CONFIG_ZSW_BLE
     ble_comm_short_interval_release(BLE_COMM_SHORT_INTERVAL_SMP);
+#endif
     k_mutex_unlock(&traffic_mutex);
 }
 
@@ -100,7 +104,9 @@ static enum mgmt_cb_return cmd_callback(uint32_t event, enum mgmt_cb_return prev
     last_traffic_ms = k_uptime_get();
     if (event == MGMT_EVT_OP_CMD_RECV) {
         commands_active++;
+#ifdef CONFIG_ZSW_BLE
         ble_comm_short_interval_request(BLE_COMM_SHORT_INTERVAL_SMP);
+#endif
         k_work_reschedule(&smp_traffic_done_work, K_MSEC(SMP_TRAFFIC_MAX_COMMAND_MS));
     } else {
         if (commands_active > 0) {
@@ -154,7 +160,9 @@ void zsw_smp_manager_announce_traffic(void)
 {
     k_mutex_lock(&traffic_mutex, K_FOREVER);
     last_traffic_ms = k_uptime_get();
+#ifdef CONFIG_ZSW_BLE
     ble_comm_short_interval_request(BLE_COMM_SHORT_INTERVAL_SMP);
+#endif
     k_work_reschedule(&smp_traffic_done_work, K_MSEC(SMP_ANNOUNCE_SHORT_INTERVAL_MS));
     k_mutex_unlock(&traffic_mutex);
 }
